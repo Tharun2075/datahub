@@ -77,8 +77,10 @@ bootstrap:
     # searchColumns to them.
     # v24 requires two words, not one, of a three-word query with a letter and digit run in fulltext
     # names, since the analyzers now keep two-character words.
+    # v25 matches a quoted query's phrase on the description, at any length, with the index's
+    # word analyzer, so a letter and digit word such as batch2017 matches as indexed.
     - name: search-templates
-      version: v24
+      version: v25
       blocking: true
       async: false
       mcps_location: "bootstrap_mcps/search-templates.yaml"
