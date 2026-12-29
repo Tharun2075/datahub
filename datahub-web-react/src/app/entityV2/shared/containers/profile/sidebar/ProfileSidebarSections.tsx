@@ -3,7 +3,7 @@ import { Divider, Skeleton } from 'antd';
 import React from 'react';
 import styled from 'styled-components/macro';
 
-import { useBaseEntity, useEntityData } from '@app/entityV2/shared/EntityContext';
+import { useBaseEntity, useEntityData, useIsVersionSnapshot } from '@app/entityV2/shared/EntityContext';
 import LastIngestedStatus from '@app/entityV2/shared/containers/profile/sidebar/LastIngestedStatus';
 import { EntitySidebarSection } from '@app/entityV2/shared/types';
 
@@ -56,6 +56,7 @@ type Props = {
 export const ProfileSidebarSections = <T,>({ sidebarSections, topSection, loading }: Props) => {
     const { entityData } = useEntityData();
     const baseEntity = useBaseEntity<T>();
+    const isSnapshot = useIsVersionSnapshot();
 
     if (loading) {
         return (
@@ -90,6 +91,7 @@ export const ProfileSidebarSections = <T,>({ sidebarSections, topSection, loadin
                     return (
                         <section.component
                             key={sidebarComponentKey(section.component)}
+                            readOnly={isSnapshot}
                             properties={section.properties}
                         />
                     );

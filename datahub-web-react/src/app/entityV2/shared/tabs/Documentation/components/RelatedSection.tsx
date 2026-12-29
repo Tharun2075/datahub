@@ -6,7 +6,7 @@ import styled from 'styled-components';
 import { useDocumentPermissions } from '@app/document/hooks/useDocumentPermissions';
 import { EntityCapabilityType } from '@app/entityV2/Entity';
 import { DocumentModal } from '@app/entityV2/document/DocumentModal';
-import { useEntityData } from '@app/entityV2/shared/EntityContext';
+import { useEntityData, useIsVersionSnapshot } from '@app/entityV2/shared/EntityContext';
 import AddLinkModalUpdated from '@app/entityV2/shared/components/links/AddLinkModal';
 import { EditLinkModal } from '@app/entityV2/shared/components/links/EditLinkModal';
 import { useLinkListActions } from '@app/entityV2/shared/components/links/useLinkListActions';
@@ -68,6 +68,7 @@ export const RelatedSection: React.FC = () => {
     const { t } = useTranslation('entity.profile.documentation');
     const { t: ta } = useTranslation('common.actions');
     const { urn, entityData, entityType } = useEntityData();
+    const isSnapshot = useIsVersionSnapshot();
     const entityRegistry = useEntityRegistry();
     const [isAddLinkModalVisible, setIsAddLinkModalVisible] = useState(false);
     const [selectedDocumentUrn, setSelectedDocumentUrn] = useState<string | null>(null);
@@ -186,7 +187,7 @@ export const RelatedSection: React.FC = () => {
                         )}
                     </HeaderLeft>
                     <HeaderRight>
-                        {supportsRelatedDocuments && menuItems.length > 0 && (
+                        {supportsRelatedDocuments && !isSnapshot && menuItems.length > 0 && (
                             <Popover
                                 open={showAddContextPopover}
                                 trigger="click"

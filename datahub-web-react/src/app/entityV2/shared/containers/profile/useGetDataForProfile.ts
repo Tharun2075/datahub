@@ -1,10 +1,11 @@
 import { QueryHookOptions, QueryResult } from '@apollo/client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import { getDataForEntityType } from '@app/entityV2/shared/containers/profile/entityData';
 import { combineEntityDataWithSiblings } from '@app/entityV2/shared/siblingUtils';
 import { GenericEntityProperties } from '@app/entityV2/shared/types';
 import { useIsSeparateSiblingsMode } from '@app/entityV2/shared/useIsSeparateSiblingsMode';
+import { makeSnapshotReadOnly } from '@app/entityV2/shared/versioning/utils';
 import { useReloadableContext } from '@app/sharedV2/reloadableContext/hooks/useReloadableContext';
 import { useAppConfig } from '@src/app/useAppConfig';
 
@@ -55,15 +56,13 @@ export default function useGetDataForProfile<T>({
 
     const bypassCache = bypassCacheRef.current;
 
-    const {
-        loading,
-        error,
-        data: dataNotCombinedWithSiblings,
-        refetch,
-    } = useEntityQuery({
+    const { loading, error, data, refetch } = useEntityQuery({
         variables: { urn },
         fetchPolicy: bypassCache ? 'network-only' : 'cache-first',
     });
+
+    // Done here so that every view of the entity, combined or not, is read-only.
+    const dataNotCombinedWithSiblings = useMemo(() => makeSnapshotReadOnly(data), [data]);
 
     // Remove from bypass list after successful fetch
     useEffect(() => {

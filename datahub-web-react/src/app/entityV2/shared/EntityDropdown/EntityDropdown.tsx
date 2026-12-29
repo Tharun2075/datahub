@@ -42,6 +42,7 @@ import {
 } from '@app/entityV2/shared/EntityDropdown/useHandleDeprecateDomain';
 import {
     canCreateTermVersion,
+    getAvailableMenuItems,
     getChildDeletionWarningKey,
     getDeprecationMenuActions,
     isDeleteDisabled,
@@ -109,7 +110,7 @@ const EntityDropdown = (props: Props) => {
         urn,
         entityData: entityDataProp,
         entityType,
-        menuItems,
+        menuItems: allMenuItems,
         refetchForEntity,
         refetchForTerms,
         refetchForNodes,
@@ -122,6 +123,8 @@ const EntityDropdown = (props: Props) => {
     const { entityData, onMenuOpenChange, childCountPending } = useDataProductChildren(urn, entityType, entityDataProp);
     const { urn: entityProfileUrn, setDrawer } = useEntityContext();
     const onEntityProfile = entityProfileUrn === urn;
+    const isSnapshot = !!entityData?.versionProperties?.isSnapshot;
+    const menuItems = getAvailableMenuItems(allMenuItems, entityData);
 
     const me = useUserContext();
     const entityRegistry = useEntityRegistry();
@@ -403,7 +406,7 @@ const EntityDropdown = (props: Props) => {
         });
     }
 
-    if (onEntityProfile && entityData?.versionProperties?.isLatest) {
+    if (onEntityProfile && entityData?.versionProperties?.isLatest && !isSnapshot) {
         menuItemsList.push({
             type: 'item' as const,
             key: 'unlink',

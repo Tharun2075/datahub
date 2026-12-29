@@ -1,6 +1,8 @@
+import { EntityMenuItems } from '@app/entityV2/shared/EntityDropdown/EntityMenuActions';
 import {
     canCreateTermVersion,
     canShowEditDeprecation,
+    getAvailableMenuItems,
     getDeprecationMenuActions,
     getSelectableStages,
     isDeleteDisabled,
@@ -12,6 +14,20 @@ import {
 import { GenericEntityProperties } from '@app/entityV2/shared/types';
 
 import { EntityPrivileges, EntityType } from '@types';
+
+describe('getAvailableMenuItems', () => {
+    const menuItems = new Set([EntityMenuItems.SHARE, EntityMenuItems.DELETE, EntityMenuItems.ANNOUNCE]);
+    const entityWith = (isSnapshot: boolean) =>
+        ({ versionProperties: { isSnapshot } }) as unknown as GenericEntityProperties;
+
+    it('keeps only the items that do not change a snapshot', () => {
+        expect([...getAvailableMenuItems(menuItems, entityWith(true))]).toEqual([EntityMenuItems.SHARE]);
+    });
+
+    it('keeps every item of a live entity', () => {
+        expect(getAvailableMenuItems(menuItems, entityWith(false))).toEqual(menuItems);
+    });
+});
 
 describe('canShowEditDeprecation', () => {
     it('defaults to allowed when privileges are missing or the flag is unset', () => {

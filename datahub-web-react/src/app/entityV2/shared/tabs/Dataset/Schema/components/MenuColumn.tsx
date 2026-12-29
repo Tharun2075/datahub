@@ -50,7 +50,10 @@ export default function MenuColumn({ field }: Props) {
     // Editing columns runs through updateLogicalModelSchema, which requires the
     // CREATE_LOGICAL_MODELS platform privilege — hide the actions from users who lack it.
     const showLogicalActions =
-        logicalModelsEnabled && isLogicalModel(entityType, entityData) && !!platformPrivileges?.createLogicalModels;
+        logicalModelsEnabled &&
+        !entityData?.versionProperties?.isSnapshot &&
+        isLogicalModel(entityType, entityData) &&
+        !!platformPrivileges?.createLogicalModels;
     const childCount = entityData?.physicalChildren?.total ?? 0;
     const [editOpen, setEditOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);

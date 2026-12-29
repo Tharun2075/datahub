@@ -1,6 +1,17 @@
+import { EntityMenuItems } from '@app/entityV2/shared/EntityDropdown/EntityMenuActions';
 import { GenericEntityProperties } from '@app/entityV2/shared/types';
 
 import { EntityPrivileges, EntityType, LifecycleStageType, PlatformPrivileges } from '@types';
+
+/** A snapshot keeps only the items that don't change it. */
+export function getAvailableMenuItems(
+    menuItems: Set<EntityMenuItems>,
+    entityData: GenericEntityProperties | null,
+): Set<EntityMenuItems> {
+    if (!entityData?.versionProperties?.isSnapshot) return menuItems;
+    const readOnlyItems = [EntityMenuItems.COPY_URL, EntityMenuItems.SHARE, EntityMenuItems.CHANGE_HISTORY];
+    return new Set(readOnlyItems.filter((item) => menuItems.has(item)));
+}
 
 export function canShowEditDeprecation(privileges?: EntityPrivileges | null): boolean {
     return privileges?.canEditDeprecation !== false;

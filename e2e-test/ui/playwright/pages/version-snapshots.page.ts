@@ -20,6 +20,11 @@ export class VersionSnapshotsPage extends BasePage {
   readonly versionsPopover: Locator;
   readonly versionsDrawer: Locator;
   readonly versionNotFoundToast: Locator;
+  readonly snapshotBanner: Locator;
+  readonly liveVersionOnlyNotice: Locator;
+  readonly addTagsButton: Locator;
+  readonly showVersionsMenuItem: Locator;
+  readonly deprecateMenuItem: Locator;
   private readonly graphql: GraphQLHelper;
 
   constructor(page: Page, logger?: DataHubLogger, logDir?: string) {
@@ -27,6 +32,11 @@ export class VersionSnapshotsPage extends BasePage {
     this.versionsPopover = page.getByTestId('versions-preview-panel');
     this.versionsDrawer = page.getByRole('dialog').filter({ hasText: 'Versions' });
     this.versionNotFoundToast = page.getByText('Could not open version');
+    this.snapshotBanner = page.getByTestId('version-snapshot-banner');
+    this.liveVersionOnlyNotice = page.getByText('Not available for a version snapshot');
+    this.addTagsButton = page.getByTestId('add-tags-button');
+    this.showVersionsMenuItem = page.getByText('Show Versions');
+    this.deprecateMenuItem = page.getByTestId('entity-menu-deprecate-button');
     this.graphql = new GraphQLHelper(page);
   }
 
@@ -53,10 +63,14 @@ export class VersionSnapshotsPage extends BasePage {
 
   async openVersionsDrawer(): Promise<void> {
     await this.openHeaderMenu();
-    await this.page.getByText('Show Versions').click();
+    await this.showVersionsMenuItem.click();
   }
 
   async openHeaderMenu(): Promise<void> {
     await this.page.getByTestId('MoreVertOutlinedIcon').first().click();
+  }
+
+  async viewLiveVersion(): Promise<void> {
+    await this.snapshotBanner.getByText('View live version').click();
   }
 }

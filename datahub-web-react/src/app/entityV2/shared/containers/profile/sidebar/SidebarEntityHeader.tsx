@@ -83,12 +83,19 @@ const SidebarEntityHeader = () => {
                             <DeprecationIcon
                                 urn={urn}
                                 deprecation={entityData?.deprecation}
-                                showUndeprecate
+                                showUndeprecate={!entityData.versionProperties?.isSnapshot}
                                 refetch={refetch}
                                 showText={false}
                             />
                         )}
-                        {entityData?.health && <HealthIcon urn={urn} health={entityData.health} baseUrl={entityUrl} />}
+                        {entityData?.health && (
+                            <HealthIcon
+                                urn={urn}
+                                health={entityData.health}
+                                baseUrl={entityUrl}
+                                isSnapshot={entityData.versionProperties?.isSnapshot}
+                            />
+                        )}
                         {entityData?.status?.lifecycleStage ? (
                             <LifecycleStageBadge lifecycleStage={entityData.status.lifecycleStage} />
                         ) : (

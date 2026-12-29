@@ -11,7 +11,7 @@ import MoreOptionsMenuAction from '@app/entityV2/shared/EntityDropdown/MoreOptio
 import MoveEntityMenuAction from '@app/entityV2/shared/EntityDropdown/MoveEntityMenuAction';
 import RaiseIncidentMenuAction from '@app/entityV2/shared/EntityDropdown/RaiseIncidentMenuAction';
 import UpdateDeprecationMenuAction from '@app/entityV2/shared/EntityDropdown/UpdateDeprecationMenuAction';
-import { canCreateTermVersion } from '@app/entityV2/shared/EntityDropdown/utils';
+import { canCreateTermVersion, getAvailableMenuItems } from '@app/entityV2/shared/EntityDropdown/utils';
 import EntitySidebarContext from '@app/sharedV2/EntitySidebarContext';
 import ShareMenuAction from '@app/sharedV2/share/v2/ShareMenuAction';
 import { useAppConfig } from '@src/app/useAppConfig';
@@ -67,11 +67,18 @@ interface Props {
 }
 
 function EntityMenuActions(props: Props) {
-    const { menuItems, onDeleteEntity: onDelete, options, shouldExternalLinksFillAllAvailableSpace } = props;
+    const {
+        menuItems: allMenuItems,
+        onDeleteEntity: onDelete,
+        options,
+        shouldExternalLinksFillAllAvailableSpace,
+    } = props;
 
     const { isClosed } = useContext(EntitySidebarContext);
 
     const { urn, entityType, entityData } = useEntityData();
+    const menuItems = getAvailableMenuItems(allMenuItems, entityData);
+    const canUnlinkVersion = !!entityData?.versionProperties && !entityData.versionProperties.isSnapshot;
 
     const refetch = useRefetch();
 
@@ -81,7 +88,7 @@ function EntityMenuActions(props: Props) {
 
     const hasVersioningActions = !!(
         menuItems.has(EntityMenuItems.LINK_VERSION) ||
-        entityData?.versionProperties ||
+        canUnlinkVersion ||
         (menuItems.has(EntityMenuItems.NEW_VERSION) && canCreateTermVersion(entityVersioningEnabled, entityData))
     );
 

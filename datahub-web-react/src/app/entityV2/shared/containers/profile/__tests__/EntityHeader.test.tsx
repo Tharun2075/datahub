@@ -106,4 +106,20 @@ describe('getCanEditEntityProperties', () => {
 
         expect(result).toBe(false);
     });
+
+    it('never allows editing a snapshot, whatever the platform privileges', () => {
+        const snapshotData = { privileges: { canManageEntity: true }, versionProperties: { isSnapshot: true } };
+
+        [EntityType.GlossaryTerm, EntityType.GlossaryNode, EntityType.Domain, EntityType.DataProduct].forEach(
+            (entityType) => {
+                expect(
+                    getCanEditEntityProperties(
+                        entityType,
+                        snapshotData as unknown as Parameters<typeof getCanEditEntityProperties>[1],
+                        { ...platformPrivileges, manageGlossaries: true, manageDomains: true },
+                    ),
+                ).toBe(false);
+            },
+        );
+    });
 });

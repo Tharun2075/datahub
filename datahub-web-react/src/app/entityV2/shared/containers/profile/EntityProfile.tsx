@@ -39,8 +39,11 @@ import {
     TabContextType,
 } from '@app/entityV2/shared/types';
 import { useIsSeparateSiblingsMode } from '@app/entityV2/shared/useIsSeparateSiblingsMode';
+import LiveVersionOnlyNotice from '@app/entityV2/shared/versioning/LiveVersionOnlyNotice';
+import SnapshotBanner from '@app/entityV2/shared/versioning/SnapshotBanner';
 import VersionsDrawer from '@app/entityV2/shared/versioning/VersionsDrawer';
 import useResolveVersionParam from '@app/entityV2/shared/versioning/useResolveVersionParam';
+import { replaceLiveOnlyTabs } from '@app/entityV2/shared/versioning/utils';
 import useIsLineageMode from '@app/lineageV3/utils/useIsLineageMode';
 import { useUpdateMarketplaceEntityDataOnChange } from '@app/marketplace/useUpdateMarketplaceEntityDataOnChange';
 import { useUpdateMetricsEntityDataOnChange } from '@app/metrics/useUpdateMetricsEntityDataOnChange';
@@ -52,6 +55,7 @@ import {
 import CompactContext from '@app/sharedV2/CompactContext';
 import { EntityHead } from '@app/sharedV2/EntityHead';
 import EntitySidebarContext from '@app/sharedV2/EntitySidebarContext';
+import SchemaEditableContext from '@app/sharedV2/SchemaEditableContext';
 import TabFullsizeContext from '@app/sharedV2/TabFullsizedContext';
 import { ErrorSection } from '@app/sharedV2/error/ErrorSection';
 import { PAGE_GAP_PX } from '@app/sharedV2/layouts/constants';
@@ -287,6 +291,8 @@ export const EntityProfile = <T, U>({
     // The URL belongs to the page, not to an entity shown in a search or lineage sidebar.
     const isResolvingVersion = useResolveVersionParam(urn, isCompact);
 
+    const isSnapshot = !!entityData?.versionProperties?.isSnapshot;
+
     useUpdateGlossaryEntityDataOnChange(entityData, entityType);
     useUpdateDomainEntityDataOnChangeV2(entityData, entityType);
     useUpdateMetricsEntityDataOnChange(entityData, entityType);
@@ -320,9 +326,10 @@ export const EntityProfile = <T, U>({
             },
         })) || [];
 
-    const visibleTabs = [...tabsWithDefaults, ...autoRenderTabs].filter((tab) =>
+    const profileTabs = [...tabsWithDefaults, ...autoRenderTabs].filter((tab) =>
         tab.display?.visible(entityData, dataPossiblyCombinedWithSiblings),
     );
+    const visibleTabs = isSnapshot ? replaceLiveOnlyTabs(profileTabs, LiveVersionOnlyNotice) : profileTabs;
 
     const enabledAndVisibleTabs = visibleTabs.filter((tab) =>
         tab.display?.enabled(entityData, dataPossiblyCombinedWithSiblings),
@@ -345,7 +352,8 @@ export const EntityProfile = <T, U>({
         contextType = TabContextType.LINEAGE_SIDEBAR;
     }
 
-    const finalTabs = useFinalSidebarTabs(sidebarTabs, sidebarSections || [], contextType);
+    const allSidebarTabs = useFinalSidebarTabs(sidebarTabs, sidebarSections || [], contextType);
+    const finalTabs = isSnapshot ? replaceLiveOnlyTabs(allSidebarTabs, LiveVersionOnlyNotice) : allSidebarTabs;
 
     if (entityData?.exists === false) {
         return <NonExistentEntityPage />;
@@ -372,7 +380,7 @@ export const EntityProfile = <T, U>({
                     entityState,
                 }}
             >
-                <>
+                <SchemaEditableContext.Provider value={!isSnapshot}>
                     {(error && <ErrorSection />) || (
                         <EntityProfileSidebar
                             type={isInSearch ? 'card' : undefined}
@@ -383,13 +391,14 @@ export const EntityProfile = <T, U>({
                             headerDropdownItems={headerDropdownItems}
                         />
                     )}
-                </>
+                </SchemaEditableContext.Provider>
             </EntityContext.Provider>
         );
     }
 
     const showError = error;
-    const showFullScreen = !error && isLineageMode;
+    const showLineageGraph = isLineageMode && !isSnapshot;
+    const showFullScreen = !error && showLineageGraph;
 
     return (
         <EntityContext.Provider
@@ -427,15 +436,15 @@ export const EntityProfile = <T, U>({
                 {showFullScreen && <LineageGraph isFullscreen />}
                 {!showFullScreen && (
                     <ContentContainer>
-                        {!isLineageMode && (
-                            <>
+                        {!showLineageGraph && (
+                            <SchemaEditableContext.Provider value={!isSnapshot}>
                                 <HeaderAndTabsFlex>
                                     {!isTabFullsize && (
                                         <Header $isShowNavBarRedesign={isShowNavBarRedesign}>
                                             <HeaderContent $isShowNavBarRedesign={isShowNavBarRedesign}>
                                                 <EntityHeader
                                                     headerDropdownItems={headerDropdownItems}
-                                                    headerActionItems={headerActionItems}
+                                                    headerActionItems={isSnapshot ? undefined : headerActionItems}
                                                     isNameEditable={isNameEditable}
                                                     isIconEditable={isIconEditable}
                                                     isColorEditable={isColorEditable}
@@ -446,6 +455,7 @@ export const EntityProfile = <T, U>({
                                         </Header>
                                     )}
                                     <Body $isShowNavBarRedesign={isShowNavBarRedesign}>
+                                        {isSnapshot && <SnapshotBanner />}
                                         <BodyContent $isShowNavBarRedesign={isShowNavBarRedesign}>
                                             <EntityTabs tabs={visibleTabs} selectedTab={routedTab} />
                                         </BodyContent>
@@ -461,7 +471,7 @@ export const EntityProfile = <T, U>({
                                         $isShowNavBarRedesign={isShowNavBarRedesign}
                                     />
                                 )}
-                            </>
+                            </SchemaEditableContext.Provider>
                         )}
                     </ContentContainer>
                 )}

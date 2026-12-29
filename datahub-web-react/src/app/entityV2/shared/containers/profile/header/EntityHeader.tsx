@@ -20,6 +20,7 @@ export function getCanEditEntityProperties(
     entityData: GenericEntityProperties | null,
     privileges?: PlatformPrivileges,
 ) {
+    if (entityData?.versionProperties?.isSnapshot) return false;
     switch (entityType) {
         case EntityType.GlossaryTerm:
         case EntityType.GlossaryNode:

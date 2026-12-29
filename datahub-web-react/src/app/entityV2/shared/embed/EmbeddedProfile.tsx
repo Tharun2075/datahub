@@ -10,6 +10,7 @@ import { useFinalSidebarTabs } from '@app/entityV2/shared/containers/profile/uti
 import NonExistentEntityPage from '@app/entityV2/shared/entity/NonExistentEntityPage';
 import { GenericEntityProperties, TabContextType } from '@app/entityV2/shared/types';
 import EntitySidebarContext, { entitySidebarContextDefaults } from '@app/sharedV2/EntitySidebarContext';
+import SchemaEditableContext from '@app/sharedV2/SchemaEditableContext';
 import { useEntityRegistry } from '@app/useEntityRegistry';
 
 import { EntityType, Exact } from '@types';
@@ -96,7 +97,9 @@ export default function EmbeddedProfile<T>({ urn, entityType, getOverridePropert
                     }}
                 >
                     <SidebarWrapper>
-                        <EntityProfileSidebar tabs={finalTabs} contextType={TabContextType.CHROME_SIDEBAR} />
+                        <SchemaEditableContext.Provider value={!entityData.versionProperties?.isSnapshot}>
+                            <EntityProfileSidebar tabs={finalTabs} contextType={TabContextType.CHROME_SIDEBAR} />
+                        </SchemaEditableContext.Provider>
                     </SidebarWrapper>
                 </EntitySidebarContext.Provider>
             )}

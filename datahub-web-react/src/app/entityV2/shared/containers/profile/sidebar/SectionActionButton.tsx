@@ -5,6 +5,8 @@ import styled from 'styled-components';
 
 import type { IconProps } from '@components/components/Icon/types';
 
+import { useEntityData } from '@app/entityV2/shared/EntityContext';
+
 export const ActionButton = styled.div<{ privilege: boolean }>`
     color: ${(props) => (props.privilege ? props.theme.colors.textBrand : props.theme.colors.textDisabled)};
     border: 1px solid
@@ -40,6 +42,7 @@ type Props = {
 
 const SectionActionButton = ({ tip, icon, button, onClick, actionPrivilege = true, dataTestId }: Props) => {
     const { t } = useTranslation('entity.shared.containers');
+    const isSnapshot = !!useEntityData().entityData?.versionProperties?.isSnapshot;
     const tooltipTitle = tip ?? (!actionPrivilege ? t('sidebar.noPermissionTooltip') : undefined);
     // Wrapper needed so the Tooltip has a hover target: the disabled inner control gets
     // `pointer-events: none`, which swallows mouse events and prevents the Tooltip from
@@ -51,6 +54,8 @@ const SectionActionButton = ({ tip, icon, button, onClick, actionPrivilege = tru
     // When disabled, stop click propagation at the wrapper so a click on the action doesn't
     // bubble up and trigger the parent SidebarSection's collapse/expand handler.
     const wrapperOnClick = !actionPrivilege ? (e: React.MouseEvent) => e.stopPropagation() : undefined;
+    if (isSnapshot) return null;
+
     return (
         <Tooltip placement="top" title={tooltipTitle} showArrow={false}>
             {icon ? (

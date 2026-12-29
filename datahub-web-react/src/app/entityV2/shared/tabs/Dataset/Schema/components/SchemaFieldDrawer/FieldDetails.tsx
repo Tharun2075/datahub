@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import styled from 'styled-components';
 
-import { useMutationUrn } from '@app/entityV2/shared/EntityContext';
+import { useIsVersionSnapshot, useMutationUrn } from '@app/entityV2/shared/EntityContext';
 import { UpdateDeprecationModal } from '@app/entityV2/shared/EntityDropdown/UpdateDeprecationModal';
 import CreateEntityAnnouncementModal from '@app/entityV2/shared/announce/CreateEntityAnnouncementModal';
 import { DeprecationIcon } from '@app/entityV2/shared/components/styled/DeprecationIcon';
@@ -94,6 +94,7 @@ export const FieldDetails = ({ fieldPath, deprecation, usageStats, refetch, refe
     const [isPostModalVisible, setIsPostModalVisible] = useState(false);
 
     const datasetUrn = useMutationUrn();
+    const isSnapshot = useIsVersionSnapshot();
 
     return (
         <FieldDetailsWrapper>
@@ -149,7 +150,7 @@ export const FieldDetails = ({ fieldPath, deprecation, usageStats, refetch, refe
                 </NotesWrapper>
                 <DeprecationWrapper>
                     <DetailLabel>{t('fieldDetails.deprecation')}</DetailLabel>
-                    {!deprecation?.deprecated && (
+                    {!deprecation?.deprecated && !isSnapshot && (
                         <MarkAsDeprecatedButtonContainer>
                             <MarkAsDeprecatedButton onClick={() => setIsDeprecationModalVisible(true)} />
                         </MarkAsDeprecatedButtonContainer>
@@ -161,17 +162,19 @@ export const FieldDetails = ({ fieldPath, deprecation, usageStats, refetch, refe
                                 subResource={fieldPath}
                                 subResourceType={SubResourceType.DatasetField}
                                 deprecation={deprecation}
-                                showUndeprecate
+                                showUndeprecate={!isSnapshot}
                                 refetch={refetch}
                                 // default zIndex of the popover
                                 zIndexOverride={1030}
                             />
-                            <MarkAsDeprecatedButtonContainer>
-                                <MarkAsDeprecatedButton
-                                    onClick={() => setIsDeprecationModalVisible(true)}
-                                    internalText={te('deprecation.editDeprecated')}
-                                />
-                            </MarkAsDeprecatedButtonContainer>
+                            {!isSnapshot && (
+                                <MarkAsDeprecatedButtonContainer>
+                                    <MarkAsDeprecatedButton
+                                        onClick={() => setIsDeprecationModalVisible(true)}
+                                        internalText={te('deprecation.editDeprecated')}
+                                    />
+                                </MarkAsDeprecatedButtonContainer>
+                            )}
                         </>
                     )}
                 </DeprecationWrapper>

@@ -1,6 +1,6 @@
 import { EmptyState, Loader } from '@components';
 import { Columns } from '@phosphor-icons/react/dist/csr/Columns';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import styled from 'styled-components';
@@ -162,13 +162,14 @@ export const SchemaTab = ({ renderType, properties }: { renderType: TabRenderTyp
 
     // The edited primary key is not versioned, so older schema versions show only their source key.
     const editedPrimaryKeys = isLatestVersion ? entityWithSchema?.editablePrimaryKeys?.primaryKeys : undefined;
-    let editMode = true;
+    const isSchemaEditable = useContext(SchemaEditableContext);
+    let editMode = isSchemaEditable;
     if (!isLatestVersion) {
         schemaMetadata = versionedSchema;
         editableSchemaMetadata = versionedESM;
         editMode = false;
     } else if (properties && properties.hasOwnProperty('editMode')) {
-        editMode = properties.editMode;
+        editMode = isSchemaEditable && properties.editMode;
     }
 
     // if there is no value schema, default the selected schema to Key
@@ -323,6 +324,7 @@ export const SchemaTab = ({ renderType, properties }: { renderType: TabRenderTyp
                 setHighlightedMatchIndex={setHighlightedMatchIndex}
                 showAddLogicalModelColumnButton={
                     logicalModelsEnabled &&
+                    isSchemaEditable &&
                     isLogicalModel(entityType, entityData) &&
                     // Adding a column runs through updateLogicalModelSchema, which requires the
                     // CREATE_LOGICAL_MODELS platform privilege — hide the button from users who lack it.

@@ -51,6 +51,12 @@ export const useEntityData = () => {
     return { urn, entityType, entityData, loading };
 };
 
+/** True on the page of a version snapshot, which nobody can edit. */
+export const useIsVersionSnapshot = (): boolean => {
+    const { entityData } = useContext(EntityContext);
+    return !!entityData?.versionProperties?.isSnapshot;
+};
+
 export const useRouteToTab = () => {
     const { routeToTab } = useContext(EntityContext);
     return routeToTab;

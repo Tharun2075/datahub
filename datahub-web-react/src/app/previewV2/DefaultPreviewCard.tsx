@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import styled from 'styled-components';
 
 import { EntityMenuActions, PreviewType } from '@app/entityV2/Entity';
-import { useEntityContext, useEntityData } from '@app/entityV2/shared/EntityContext';
+import { useEntityContext, useEntityData, useIsVersionSnapshot } from '@app/entityV2/shared/EntityContext';
 import { EntityMenuItems } from '@app/entityV2/shared/EntityDropdown/EntityMenuActions';
 import MoreOptionsMenuAction from '@app/entityV2/shared/EntityDropdown/MoreOptionsMenuAction';
 import { DeprecationFormData } from '@app/entityV2/shared/EntityDropdown/useHandleDeprecateDomain';
@@ -393,7 +393,9 @@ export default function DefaultPreviewCard({
 export function useRemoveRelationship(entityType: EntityType) {
     const { t } = useTranslation('entity.preview');
     const { setShouldRefetchEmbeddedListSearch } = useEntityContext();
-    const { showRemovalFromList, onRemove, removeText } = useSearchCardContext();
+    const { showRemovalFromList: isInRemovableList, onRemove, removeText } = useSearchCardContext();
+    const isSnapshotPage = useIsVersionSnapshot();
+    const showRemovalFromList = isInRemovableList && !isSnapshotPage;
     const { removeDomain, confirmState: domainConfirmState } = useRemoveDomainAssets(
         setShouldRefetchEmbeddedListSearch,
     );

@@ -1,7 +1,7 @@
 import React from 'react';
 import styled from 'styled-components/macro';
 
-import { useBaseEntity, useEntityData } from '@app/entityV2/shared/EntityContext';
+import { useBaseEntity, useEntityData, useIsVersionSnapshot } from '@app/entityV2/shared/EntityContext';
 import { EntitySidebarSection, TabContextType, TabRenderType } from '@app/entityV2/shared/types';
 import { ENTITY_PROFILE_V2_SIDEBAR_ID } from '@app/onboarding/config/EntityProfileOnboardingConfig';
 
@@ -46,6 +46,7 @@ type Props = {
 export const EntitySidebarSections = <T,>({ sidebarSections, topSection, renderType, contextType }: Props) => {
     const { entityData } = useEntityData();
     const baseEntity = useBaseEntity<T>();
+    const isSnapshot = useIsVersionSnapshot();
 
     return (
         <Container id={ENTITY_PROFILE_V2_SIDEBAR_ID}>
@@ -63,6 +64,7 @@ export const EntitySidebarSections = <T,>({ sidebarSections, topSection, renderT
                     return (
                         <section.component
                             key={sidebarComponentKey(section.component)}
+                            readOnly={isSnapshot}
                             renderType={renderType}
                             contexType={contextType}
                             properties={section.properties}

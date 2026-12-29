@@ -6,7 +6,7 @@ import styled from 'styled-components';
 import { useDocumentPermissions } from '@app/document/hooks/useDocumentPermissions';
 import { EntityCapabilityType } from '@app/entityV2/Entity';
 import { DocumentModal } from '@app/entityV2/document/DocumentModal';
-import { useEntityData } from '@app/entityV2/shared/EntityContext';
+import { useEntityData, useIsVersionSnapshot } from '@app/entityV2/shared/EntityContext';
 import AddLinkModalUpdated from '@app/entityV2/shared/components/links/AddLinkModal';
 import { EditLinkModal } from '@app/entityV2/shared/components/links/EditLinkModal';
 import { useLinkUtils } from '@app/entityV2/shared/components/links/useLinkUtils';
@@ -68,6 +68,7 @@ export default function RelatedSection({ hideLinksButton }: RelatedSectionProps)
     const { t } = useTranslation('entity.profile.summary');
     const { t: ta } = useTranslation('common.actions');
     const { urn, entityData, entityType } = useEntityData();
+    const isSnapshot = useIsVersionSnapshot();
     const entityRegistry = useEntityRegistry();
     const [isAddLinkModalVisible, setIsAddLinkModalVisible] = useState(false);
     const [showConfirmDelete, setShowConfirmDelete] = useState<boolean>(false);
@@ -214,7 +215,7 @@ export default function RelatedSection({ hideLinksButton }: RelatedSectionProps)
                     )}
                 </HeaderLeft>
                 <HeaderRight>
-                    {supportsRelatedDocuments && !hideLinksButton && menuItems.length > 0 && (
+                    {supportsRelatedDocuments && !hideLinksButton && !isSnapshot && menuItems.length > 0 && (
                         <Popover
                             open={showAddContextPopover}
                             trigger="click"
